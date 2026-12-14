@@ -245,6 +245,28 @@
 
   </div>
 
+  <!-- Learning Guide Modal -->
+  <div id="guideModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="flex items-start justify-between gap-3 p-4 sm:p-5 border-b border-[var(--border)]">
+        <div class="space-y-1 min-w-0">
+          <div id="guideModalTag" class="text-xs font-medium text-[var(--primary)]"></div>
+          <h3 id="guideModalTitle" class="text-base sm:text-lg font-bold leading-snug"></h3>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="guideModalExtLink" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--primary)] hover:border-[var(--primary)] transition">
+            公式ページ ↗
+          </a>
+          <button id="guideModalCloseBtn" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-80 cursor-pointer">
+            閉じる
+          </button>
+        </div>
+      </div>
+      <div id="guideModalBody" class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs sm:text-sm leading-relaxed"></div>
+    </div>
+  </div>
+
+  <script src="./guides.js"></script>
   <script>
     const ROADMAP_DATA = [
       {
@@ -256,10 +278,10 @@
         project: "ブレッドボード上でのスイッチ・抵抗・LED・電源レギュレーション回路の構築と、トラブルシューティングログのGitHub公開",
         tools: ["Elegoo Starter Kit", "マルチメータ", "Pinecil V2", "Git / Python"],
         links: [
-          { label: "Falstad Circuit Simulator", url: "https://www.falstad.com/circuit/" },
-          { label: "Tinkercad Circuits", url: "https://www.tinkercad.com/circuits" },
-          { label: "Pro Git Book", url: "https://git-scm.com/book/en/v2" },
-          { label: "Python 公式チュートリアル", url: "https://docs.python.org/3/tutorial/" }
+          { label: "Falstad Circuit Simulator", guideId: "falstad", url: "https://www.falstad.com/circuit/" },
+          { label: "Tinkercad Circuits", guideId: "tinkercad", url: "https://www.tinkercad.com/circuits" },
+          { label: "Pro Git Book", guideId: "progit", url: "https://git-scm.com/book/en/v2" },
+          { label: "Python 公式チュートリアル", guideId: "python", url: "https://docs.python.org/3/tutorial/" }
         ],
         tasks: [
           { id: "m1-1", text: "Falstad / Tinkercadで電流の流れとオームの法則をシミュレーション理解する" },
@@ -277,9 +299,9 @@
         project: "ArduinoまたはESP32を用いた自律移動ローバー（ライントレースまたは障害物回避ロボット）の製作",
         tools: ["Arduino Uno / ESP32", "C++ / MicroPython", "超音波 / IR / IMU"],
         links: [
-          { label: "Random Nerd Tutorials (ESP32)", url: "https://randomnerdtutorials.com/projects-esp32/" },
-          { label: "DroneBot Workshop", url: "https://dronebotworkshop.com/" },
-          { label: "Arduino 公式Docs", url: "https://docs.arduino.cc/" }
+          { label: "Random Nerd Tutorials (ESP32)", guideId: "rnt", url: "https://randomnerdtutorials.com/projects-esp32/" },
+          { label: "DroneBot Workshop", guideId: "dronebot", url: "https://dronebotworkshop.com/" },
+          { label: "Arduino 公式Docs", guideId: "arduino", url: "https://docs.arduino.cc/" }
         ],
         tasks: [
           { id: "m2-1", text: "Arduino/ESP32でGPIO出力とセンサー（超音波/IR/IMU）の読み取りを実装する" },
@@ -297,9 +319,9 @@
         project: "オリジナル機械構造またはオープンソースの3Dプリント製ロボットアーム（SO-100 / SO-101等）の製作",
         tools: ["Onshape", "Autodesk Fusion", "FreeCAD", "3Dプリンタ"],
         links: [
-          { label: "Onshape Learning Center", url: "https://learn.onshape.com/" },
-          { label: "FreeCAD 入門", url: "https://wiki.freecad.org/Getting_started" },
-          { label: "SO-ARM100 (GitHub)", url: "https://github.com/TheRobotStudio/SO-ARM100" }
+          { label: "Onshape Learning Center", guideId: "onshape", url: "https://learn.onshape.com/" },
+          { label: "FreeCAD 入門", guideId: "freecad", url: "https://wiki.freecad.org/Getting_started" },
+          { label: "SO-ARM100 (GitHub)", guideId: "soarm100", url: "https://github.com/TheRobotStudio/SO-ARM100" }
         ],
         tasks: [
           { id: "m3-1", text: "OnshapeまたはFusionでパラメトリックCADの基本（スケッチ〜押し出し〜拘束）を習得する" },
@@ -317,9 +339,9 @@
         project: "Gazeboシミュレータ上でロボットを展開し、ROS 2自作ノード（Python/C++）による仮想環境での移動・SLAM制御",
         tools: ["Ubuntu Linux", "ROS 2 (Humble等)", "Gazebo", "RViz2", "Nav2"],
         links: [
-          { label: "ROS 2 Humble チュートリアル", url: "https://docs.ros.org/en/humble/Tutorials.html" },
-          { label: "Gazebo 公式Docs", url: "https://gazebosim.org/docs" },
-          { label: "Nav2 公式Docs", url: "https://docs.nav2.org/" }
+          { label: "ROS 2 Humble チュートリアル", guideId: "ros2", url: "https://docs.ros.org/en/humble/Tutorials.html" },
+          { label: "Gazebo 公式Docs", guideId: "gazebo", url: "https://gazebosim.org/docs" },
+          { label: "Nav2 公式Docs", guideId: "nav2", url: "https://docs.nav2.org/" }
         ],
         tasks: [
           { id: "m4-1", text: "Ubuntu環境上にROS 2とGazebo / RViz2の動作環境を構築する" },
@@ -337,8 +359,8 @@
         project: "モーター/関節へのPID制御実装 ＋ OpenCVで特定色や物体を追跡してロボットを動かすシステム",
         tools: ["OpenCV", "Python / NumPy", "MoveIt 2", "USB/Webカメラ"],
         links: [
-          { label: "OpenCV 公式Docs", url: "https://docs.opencv.org/" },
-          { label: "MoveIt 2 公式Docs", url: "https://moveit.picknik.ai/main/index.html" }
+          { label: "OpenCV 公式Docs", guideId: "opencv", url: "https://docs.opencv.org/" },
+          { label: "MoveIt 2 公式Docs", guideId: "moveit2", url: "https://moveit.picknik.ai/main/index.html" }
         ],
         tasks: [
           { id: "m5-1", text: "PID制御ループを実装し、P/I/Dゲイン調整とオーバーシュート抑制を体験する" },
@@ -356,8 +378,8 @@
         project: "デスクトップロボットアーム（SO-100/101等）をLeRobot等で訓練し、自律タスクを実行するE2Eデモ＋GitHub公開",
         tools: ["Hugging Face LeRobot", "SO-100 / SO-101 Arm", "PyTorch / GPU環境", "GitHub"],
         links: [
-          { label: "Hugging Face LeRobot", url: "https://github.com/huggingface/lerobot" },
-          { label: "PyTorch チュートリアル", url: "https://pytorch.org/tutorials/" }
+          { label: "Hugging Face LeRobot", guideId: "lerobot", url: "https://github.com/huggingface/lerobot" },
+          { label: "PyTorch チュートリアル", guideId: "pytorch", url: "https://pytorch.org/tutorials/" }
         ],
         tasks: [
           { id: "m6-1", text: "Hugging Face LeRobot等のオープンソースPhysical AIフレームワークをセットアップする" },
@@ -377,14 +399,14 @@
     ];
 
     const RESOURCES_DATA = [
-      { name: "Falstad Circuit Simulator", tag: "Month 1 / 電子回路", url: "https://www.falstad.com/circuit/", desc: "ブラウザ上で電流の流れを視覚的にリアルタイム確認できる無料回路シミュレータ。" },
-      { name: "Tinkercad Circuits", tag: "Month 1–2 / 電子回路・Arduino", url: "https://www.tinkercad.com/circuits", desc: "実機を買う前でもArduinoとブレッドボードの配線・コードをブラウザで試せる。" },
-      { name: "Random Nerd Tutorials", tag: "Month 2 / ESP32", url: "https://randomnerdtutorials.com/", desc: "ESP32のGPIO、センサー連携、通信などを網羅した定番チュートリアルサイト。" },
-      { name: "DroneBot Workshop", tag: "Month 2 / モーター制御", url: "https://dronebotworkshop.com/", desc: "PWM、Hブリッジ、各種モーター制御やセンサーの丁寧な解説記事・動画。" },
-      { name: "Onshape (Free / Robotics)", tag: "Month 3 / CAD", url: "https://www.onshape.com/", desc: "ブラウザ完結のクラウドCAD。ロボティクス向けの無料学習リソースも提供。" },
-      { name: "ROS 2 Documentation", tag: "Month 4 / ミドルウェア", url: "https://docs.ros.org/", desc: "業界標準のロボット開発フレームワーク（ROS 2 / Gazebo / Nav2）の公式ドキュメント。" },
-      { name: "OpenCV Documentation", tag: "Month 5 / Vision", url: "https://docs.opencv.org/", desc: "画像処理（カメラ較正・物体追跡）の標準ライブラリ公式ドキュメント。" },
-      { name: "Hugging Face LeRobot", tag: "Month 6 / Physical AI", url: "https://github.com/huggingface/lerobot", desc: "模倣学習やテレオペレーションによるロボット制御を容易にするオープンソース基盤。" }
+      { guideId: "falstad", name: "Falstad Circuit Simulator", tag: "Month 1 / 電子回路", url: "https://www.falstad.com/circuit/", desc: "ブラウザ上で電流の流れを視覚的にリアルタイム確認できる無料回路シミュレータ。" },
+      { guideId: "tinkercad", name: "Tinkercad Circuits", tag: "Month 1–2 / 電子回路・Arduino", url: "https://www.tinkercad.com/circuits", desc: "実機を買う前でもArduinoとブレッドボードの配線・コードをブラウザで試せる。" },
+      { guideId: "rnt", name: "Random Nerd Tutorials", tag: "Month 2 / ESP32", url: "https://randomnerdtutorials.com/", desc: "ESP32のGPIO、センサー連携、通信などを網羅した定番チュートリアルサイト。" },
+      { guideId: "dronebot", name: "DroneBot Workshop", tag: "Month 2 / モーター制御", url: "https://dronebotworkshop.com/", desc: "PWM、Hブリッジ、各種モーター制御やセンサーの丁寧な解説記事・動画。" },
+      { guideId: "onshape", name: "Onshape (Free / Robotics)", tag: "Month 3 / CAD", url: "https://www.onshape.com/", desc: "ブラウザ完結のクラウドCAD。ロボティクス向けの無料学習リソースも提供。" },
+      { guideId: "ros2", name: "ROS 2 Documentation", tag: "Month 4 / ミドルウェア", url: "https://docs.ros.org/", desc: "業界標準のロボット開発フレームワーク（ROS 2 / Gazebo / Nav2）の公式ドキュメント。" },
+      { guideId: "opencv", name: "OpenCV Documentation", tag: "Month 5 / Vision", url: "https://docs.opencv.org/", desc: "画像処理（カメラ較正・物体追跡）の標準ライブラリ公式ドキュメント。" },
+      { guideId: "lerobot", name: "Hugging Face LeRobot", tag: "Month 6 / Physical AI", url: "https://github.com/huggingface/lerobot", desc: "模倣学習やテレオペレーションによるロボット制御を容易にするオープンソース基盤。" }
     ];
 
     const STORAGE_KEY = "robotics_roadmap_state_v1";
@@ -515,9 +537,9 @@
             </div>
 
             <div class="space-y-1">
-              <div class="text-xs font-semibold text-[var(--muted-foreground)]">教材・参考リンク</div>
+              <div class="text-xs font-semibold text-[var(--muted-foreground)]">日本語教材ガイド・参考リンク（クリックで解説表示）</div>
               <div class="flex flex-wrap gap-1.5">
-                ${m.links.map(link => `<a href="${link.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded border border-[var(--border)] bg-[var(--content)] text-[var(--primary)] hover:border-[var(--primary)] transition">${link.label} <span>↗</span></a>`).join("")}
+                ${m.links.map(link => `<button type="button" data-guide-id="${link.guideId}" class="inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--primary)] hover:border-[var(--primary)] font-medium transition cursor-pointer">📖 ${link.label}</button>`).join("")}
               </div>
             </div>
 
@@ -540,6 +562,12 @@
           </div>
         `;
         container.appendChild(card);
+      });
+
+      container.querySelectorAll("button[data-guide-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          openGuideModal(btn.getAttribute("data-guide-id"));
+        });
       });
 
       container.querySelectorAll("input[data-task-id]").forEach(cb => {
@@ -606,22 +634,97 @@
       }
 
       items.forEach(r => {
-        const card = document.createElement("a");
-        card.href = r.url;
-        card.target = "_blank";
-        card.rel = "noopener noreferrer";
-        card.className = "block bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] rounded-lg p-3 space-y-1 transition";
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "text-left w-full block bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] rounded-lg p-3 space-y-1 transition cursor-pointer";
         card.innerHTML = `
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs sm:text-sm font-semibold">${r.name}</span>
-            <span class="text-xs text-[var(--primary)] shrink-0">↗</span>
+            <span class="text-xs text-[var(--primary)] shrink-0">📖 解説</span>
           </div>
           <div class="text-xs text-[var(--primary)] font-medium">${r.tag}</div>
           <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${r.desc}</p>
         `;
+        card.addEventListener("click", () => openGuideModal(r.guideId));
         grid.appendChild(card);
       });
     }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function openGuideModal(guideId) {
+      const guide = (typeof LEARNING_GUIDES !== "undefined") ? LEARNING_GUIDES[guideId] : null;
+      if (!guide) return;
+
+      document.getElementById("guideModalTag").textContent = guide.tag;
+      document.getElementById("guideModalTitle").textContent = guide.title;
+      document.getElementById("guideModalExtLink").href = guide.url;
+
+      const body = document.getElementById("guideModalBody");
+      body.innerHTML = `
+        <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 space-y-1">
+          <div class="text-xs font-semibold text-[var(--muted-foreground)]">この教材で学ぶ目的</div>
+          <p>${escapeHtml(guide.purpose)}</p>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-semibold text-[var(--muted-foreground)]">日本語 実践ステップ</div>
+          <ol class="list-decimal pl-5 space-y-1.5">
+            ${guide.steps.map(s => `<li>${escapeHtml(s)}</li>`).join("")}
+          </ol>
+        </div>
+
+        ${guide.code ? `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-[var(--muted-foreground)]">${escapeHtml(guide.codeTitle || "コマンド / コード例")}</span>
+              <button id="copyGuideCodeBtn" type="button" class="px-2 py-0.5 text-xs rounded border border-[var(--border)] bg-[var(--content)] hover:opacity-80 cursor-pointer">コピー</button>
+            </div>
+            <pre class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-3 overflow-x-auto text-xs font-mono leading-relaxed"><code>${escapeHtml(guide.code)}</code></pre>
+          </div>
+        ` : ""}
+
+        ${guide.pitfalls && guide.pitfalls.length ? `
+          <div class="bg-[var(--content)] border border-[var(--warning)] rounded-lg p-3.5 space-y-1.5">
+            <div class="text-xs font-semibold text-[var(--warning)]">つまずきやすいポイント &amp; 対策</div>
+            <ul class="list-disc pl-4 space-y-1 text-xs">
+              ${guide.pitfalls.map(p => `<li>${escapeHtml(p)}</li>`).join("")}
+            </ul>
+          </div>
+        ` : ""}
+      `;
+
+      const copyBtn = document.getElementById("copyGuideCodeBtn");
+      if (copyBtn) {
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(guide.code);
+            copyBtn.textContent = "コピー済み";
+            setTimeout(() => { copyBtn.textContent = "コピー"; }, 1500);
+          } catch (e) {}
+        });
+      }
+
+      const modal = document.getElementById("guideModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeGuideModal() {
+      const modal = document.getElementById("guideModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    document.getElementById("guideModalCloseBtn").addEventListener("click", closeGuideModal);
+    document.getElementById("guideModal").addEventListener("click", (e) => {
+      if (e.target.id === "guideModal") closeGuideModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeGuideModal();
+    });
 
     function updateSectionsVisibility() {
       const secRoadmap = document.getElementById("sec-roadmap");
