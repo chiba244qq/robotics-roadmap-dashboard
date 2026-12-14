@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Robotics Engineer 6ヶ月ロードマップ ダッシュボード</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --placeholder: #94a3b8;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --success: #16a34a;
+      --warning: #d97706;
+      --chart-1: #2563eb;
+      --chart-2: #0891b2;
+      --chart-3: #7c3aed;
+      --chart-4: #16a34a;
+      --chart-5: #ea580c;
+      --chart-6: #db2777;
+    }
+
+    html.dark {
+      --background: #0b1120;
+      --content: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --card-border: #334155;
+      --foreground: #f8fafc;
+      --muted-foreground: #94a3b8;
+      --placeholder: #64748b;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --chart-1: #3b82f6;
+      --chart-2: #06b6d4;
+      --chart-3: #8b5cf6;
+      --chart-4: #22c55e;
+      --chart-5: #f97316;
+      --chart-6: #ec4899;
+    }
+
+    body {
+      background-color: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    }
+  </style>
+  <script>
+    (function () {
+      const savedTheme = localStorage.getItem("robotics_roadmap_theme");
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      if (savedTheme === "dark" || (!savedTheme && prefersDark)) {
+        document.documentElement.classList.add("dark");
+      }
+    })();
+  </script>
+</head>
+<body class="antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6 min-w-0">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div class="space-y-1.5 min-w-0">
+          <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)]">
+            <span class="px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--content)] font-medium">6-Month Practical Roadmap</span>
+            <span>出典: Medium (@princeefeofficial) / 原案: @DeRonin_</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Robotics Engineer 6ヶ月実践ダッシュボード</h1>
+          <p class="text-sm text-[var(--muted-foreground)]">
+            理論の丸暗記やチュートリアル沼（Tutorial Hell）を避け、「物理的に動くハードウェアと公開ポートフォリオ」を6ヶ月で構築するための進捗・予算・リソース管理ボードです。
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="themeToggleBtn" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-80 transition cursor-pointer">
+            テーマ切替
+          </button>
+          <button id="resetProgressBtn" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--content)] hover:opacity-80 transition cursor-pointer">
+            進捗をリセット
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Summary Grid -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
+        <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">全体進捗率</div>
+          <div class="flex items-baseline justify-between gap-2">
+            <span id="kpiProgressPct" class="text-xl font-bold tabular-nums">0%</span>
+            <span id="kpiProgressCount" class="text-xs text-[var(--muted-foreground)] tabular-nums">0 / 24 項目</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[var(--border)] overflow-hidden">
+            <div id="kpiProgressBar" class="h-full bg-[var(--primary)] transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">推奨学習ペース</div>
+          <div class="text-xl font-bold tabular-nums">10–15 <span class="text-xs font-normal text-[var(--muted-foreground)]">時間/週</span></div>
+          <div class="text-xs text-[var(--muted-foreground)]">6ヶ月計 約260〜390時間</div>
+        </div>
+
+        <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">残りの概算機材予算</div>
+          <div id="kpiBudgetRemaining" class="text-xl font-bold tabular-nums">$219</div>
+          <div id="kpiBudgetOwned" class="text-xs text-[var(--muted-foreground)] tabular-nums">最小構成目安: 約$200〜$250</div>
+        </div>
+
+        <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">完了フェーズ</div>
+          <div id="kpiMonthsDone" class="text-xl font-bold tabular-nums">0 / 6 <span class="text-xs font-normal text-[var(--muted-foreground)]">ヶ月</span></div>
+          <div class="text-xs text-[var(--muted-foreground)]">最終成果: 実機＋GitHub公開</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1 border-b border-[var(--border)]" aria-label="ダッシュボード表示切替">
+      <button data-tab="roadmap" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-t-lg border-b-2 border-[var(--primary)] text-[var(--primary)] cursor-pointer">
+        月別ロードマップ &amp; タスク
+      </button>
+      <button data-tab="hardware" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-t-lg border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+        ハードウェア &amp; 予算計算
+      </button>
+      <button data-tab="skills" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-t-lg border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+        スキル領域 &amp; 学習リソース
+      </button>
+      <button data-tab="philosophy" class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-t-lg border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+        学習原則 &amp; 注意点
+      </button>
+    </nav>
+
+    <!-- Tab 1: Roadmap -->
+    <section id="tab-roadmap" class="tab-panel space-y-4">
+      <!-- Filter & Search Bar -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs text-[var(--muted-foreground)]">表示フィルタ:</span>
+          <button data-filter="all" class="filter-btn px-2.5 py-1 text-xs rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer">すべて</button>
+          <button data-filter="pending" class="filter-btn px-2.5 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer">未完了タスクあり</button>
+          <button data-filter="completed" class="filter-btn px-2.5 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer">完了済み</button>
+        </div>
+        <div class="flex items-center gap-2 w-full sm:w-64">
+          <input id="searchInput" type="search" placeholder="キーワード検索 (例: ROS 2, PID, CAD)" class="w-full px-3 py-1.5 text-xs rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+        </div>
+      </div>
+
+      <!-- Month Timeline Cards -->
+      <div id="roadmapContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- Tab 2: Hardware & Budget -->
+    <section id="tab-hardware" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold">推奨ハードウェア・ツール予算プランナー</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">高価な研究用機材は不要です。すでに所有している機材にチェックを入れると、残りの概算コストが自動計算されます（価格は公開記事・コミュニティ情報に基づく目安であり、購入時期や地域により変動します）。</p>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-xs text-[var(--muted-foreground)]">選択中（未購入）合計目安</div>
+            <div id="hardwareSubtotal" class="text-lg font-bold tabular-nums text-[var(--primary)]">$219</div>
+          </div>
+        </div>
+        <div id="hardwareList" class="divide-y divide-[var(--card-border)]"></div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Skills & Resources -->
+    <section id="tab-skills" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Skill Coverage -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4 lg:col-span-1">
+          <div>
+            <h2 class="text-base font-semibold">5大技術領域の達成度</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">ロードマップのチェックリストと連動して自動更新されます。</p>
+          </div>
+          <div id="skillBars" class="space-y-3.5"></div>
+        </div>
+
+        <!-- Curated Free Resources -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4 lg:col-span-2">
+          <div>
+            <h2 class="text-base font-semibold">主要無料リソース・ツール一覧</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">記事および関連コミュニティで推奨されている実践向けツール・教材のまとめです。</p>
+          </div>
+          <div id="resourceGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Philosophy & Caveats -->
+    <section id="tab-philosophy" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+          <h2 class="text-base font-semibold text-[var(--success)]">推奨されるアプローチ（Build-First）</h2>
+          <ul class="space-y-2.5 text-sm">
+            <li class="flex items-start gap-2">
+              <span class="text-[var(--success)] font-bold">•</span>
+              <span><strong>実動するポートフォリオを最優先:</strong> 修了証（Certificate）ではなく、「実際に動いた物理ロボット」や「動作するシミュレーション」を成果物とする。</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-[var(--success)] font-bold">•</span>
+              <span><strong>トラブルシューティングの記録:</strong> 配線ミスや電圧降下、PIDの発振などをマルチメータ等でデバッグした過程をGitHubや技術記事に残し、面接での技術説明力に繋げる。</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-[var(--success)] font-bold">•</span>
+              <span><strong>段階的な複雑化:</strong> 単一マイコンのGPIO制御から始め、機械設計(CAD)→ミドルウェア(ROS 2)→制御理論(PID/IK)→模倣学習(LeRobot)へ段階的に統合する。</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+          <h2 class="text-base font-semibold text-[var(--warning)]">避けるべき罠 &amp; 現実的な制約事項</h2>
+          <ul class="space-y-2.5 text-sm">
+            <li class="flex items-start gap-2">
+              <span class="text-[var(--warning)] font-bold">•</span>
+              <span><strong>Tutorial Hell（チュートリアル沼）:</strong> ArduinoでLEDを点滅させるだけの入門動画を延々と見続けたり、大学教科書で7軸アームの運動学を最初から手計算で導出しようとしない。</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-[var(--warning)] font-bold">•</span>
+              <span><strong>PC環境・OSの制約:</strong> Month 4以降のROS 2（Humble等）やGazebo / Isaac SimはUbuntu Linux環境や一定のGPUスペックを前提とする場合があり、Macや低スペックPCでは仮想環境・クラウド活用などの工夫が必要です。</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-[var(--warning)] font-bold">•</span>
+              <span><strong>6ヶ月という期間の不確実性:</strong> 週10〜15時間はあくまで目安であり、プログラミング経験や電子工作の初期トラブル（部品の初期不良・調達待ち時間）によって所要期間は前後する可能性があります。</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const ROADMAP_DATA = [
+      {
+        month: 1,
+        title: "電子回路の基礎 & 開発環境",
+        domain: "electronics",
+        domainLabel: "電子回路",
+        goal: "電気の流れと回路図を理解し、安全に部品を接続・デバッグできる状態にする。",
+        concepts: ["電圧・電流・抵抗（オームの法則）", "回路図の読み方・抵抗/トランジスタ/電源", "マルチメータによる導通・電圧測定", "はんだ付け基礎 / Python・Git・Terminal"],
+        project: "ブレッドボード上でのスイッチ・抵抗・LED・電源レギュレーション回路の構築と、トラブルシューティングログのGitHub公開",
+        tools: ["Elegoo Starter Kit", "Multimeter", "Pinecil V2", "Falstad / Tinkercad", "Git / Python"],
+        tasks: [
+          { id: "m1-1", text: "Falstad / Tinkercadで電流の流れとオームの法則をシミュレーション理解する" },
+          { id: "m1-2", text: "マルチメータの使い方を習得し、電圧降下・導通テストを行えるようにする" },
+          { id: "m1-3", text: "ブレッドボード回路と基礎的なはんだ付けを完了する" },
+          { id: "m1-4", text: "Python・Git・ターミナル環境を整え、最初の学習ログをGitHubにPushする" }
+        ]
+      },
+      {
+        month: 2,
+        title: "マイコン制御・モーター・センサー",
+        domain: "embedded",
+        domainLabel: "組み込み・制御",
+        goal: "ソフトウェアからの信号で物理的なアクチュエータを動かし、センサー値に反応させる。",
+        concepts: ["GPIO / ADC（アナログ・デジタル変換）", "PWM（パルス幅変調）による速度・角度制御", "モータードライバ（Hブリッジ）の仕組み", "DC・サーボ・ステッピングモーターとIMU/超音波センサー"],
+        project: "ArduinoまたはESP32を用いた自律移動ローバー（ライントレースまたは障害物回避ロボット）の製作",
+        tools: ["Arduino Uno / ESP32", "C++ / MicroPython", "Ultrasonic / IR / IMU", "Random Nerd Tutorials", "DroneBot Workshop"],
+        tasks: [
+          { id: "m2-1", text: "Arduino/ESP32でGPIO出力とセンサー（超音波/IR/IMU）の読み取りを実装する" },
+          { id: "m2-2", text: "PWMとモータードライバを使い、DC/サーボモーターの正転・逆転・速度制御を行う" },
+          { id: "m2-3", text: "センサー入力に応じて自律走行（障害物回避など）する小型ローバーを完成させる" },
+          { id: "m2-4", text: "回路図・配線写真・ソースコードをGitHubにドキュメント化する" }
+        ]
+      },
+      {
+        month: 3,
+        title: "機械設計（CAD） & 3Dプリント",
+        domain: "mechanical",
+        domainLabel: "機械設計・CAD",
+        goal: "既製シャーシから卒業し、自作パーツやロボットアームの機構を設計・組み立てる。",
+        concepts: ["パラメトリック3Dモデリング", "アセンブリ拘束と公差（クリアランス）設計", "Design for 3D Printing (DfP / DFM)", "関節機構・リンク構造の組み立て"],
+        project: "オリジナル機械構造またはオープンソースの3Dプリント製ロボットアーム（SO-100 / SO-101等）の製作",
+        tools: ["Onshape", "Autodesk Fusion", "FreeCAD", "3Dプリンタ (または造形サービス)", "SO-100 / SO-101設計データ"],
+        tasks: [
+          { id: "m3-1", text: "OnshapeまたはFusionでパラメトリックCADの基本（スケッチ〜押し出し〜拘束）を習得する" },
+          { id: "m3-2", text: "3Dプリント向けの公差・肉厚・サポートを考慮した部品を設計する" },
+          { id: "m3-3", text: "カスタムシャーシまたはオープンソースアーム（SO-100/101等）のパーツを造形する" },
+          { id: "m3-4", text: "サーボ・ネジ等と組み合わせて機械的な可動テストを完了する" }
+        ]
+      },
+      {
+        month: 4,
+        title: "ROS 2 & ロボットシミュレーション",
+        domain: "ros",
+        domainLabel: "ROS 2・Sim",
+        goal: "単発スクリプトを卒業し、業界標準の分散ミドルウェア（ROS 2）とシミュレータを扱う。",
+        concepts: ["ROS 2 アーキテクチャ（Node / Topic / Service / Action）", "Linux (Ubuntu) CLI操作とパッケージ管理", "URDFによるロボットモデル記述", "自律ナビゲーション（Nav2 / SLAM）の基礎"],
+        project: "Gazeboシミュレータ上でロボットを展開し、ROS 2自作ノード（Python/C++）による仮想環境での移動・SLAM制御",
+        tools: ["Ubuntu Linux", "ROS 2 (Humble等)", "Gazebo", "RViz2", "Nav2 / MuJoCo / Isaac Sim"],
+        tasks: [
+          { id: "m4-1", text: "Ubuntu環境上にROS 2とGazebo / RViz2の動作環境を構築する" },
+          { id: "m4-2", text: "PythonまたはC++でカスタムPublisher / Subscriberノードを作成する" },
+          { id: "m4-3", text: "URDFモデルをGazeboに読み込み、Topic経由でロボットを移動させる" },
+          { id: "m4-4", text: "仮想LiDARを用いたマッピングまたはNav2による自律移動を試す" }
+        ]
+      },
+      {
+        month: 5,
+        title: "制御理論・運動学 & コンピュータビジョン",
+        domain: "control",
+        domainLabel: "制御・Vision",
+        goal: "ロボットを「狙った位置へ滑らかに動かす数学」と「カメラによる環境認識」を統合する。",
+        concepts: ["PID制御（発振の原因理解とゲイン調整）", "順運動学（FK）と逆運動学（IK）", "カメラキャリブレーションと座標変換", "OpenCVによる物体検出・トラッキング / MoveIt 2"],
+        project: "モーター/関節へのPID制御実装 ＋ OpenCVで特定色や物体を追跡してロボットを動かすシステム",
+        tools: ["OpenCV", "Python / NumPy", "MoveIt 2", "USB/Webカメラ"],
+        tasks: [
+          { id: "m5-1", text: "PID制御ループを実装し、P/I/Dゲイン調整とオーバーシュート抑制を体験する" },
+          { id: "m5-2", text: "ロボットアームの順運動学・逆運動学（または車輪のオドメトリ）をコードに落とす" },
+          { id: "m5-3", text: "カメラキャリブレーションを行い、OpenCVで特定の色・物体座標を取得する" },
+          { id: "m5-4", text: "視覚フィードバック（Vision）とアクチュエータ制御を連動させる" }
+        ]
+      },
+      {
+        month: 6,
+        title: "模倣学習（Physical AI） & ポートフォリオ完成",
+        domain: "ai",
+        domainLabel: "Physical AI",
+        goal: "ルールベースのハードコーディングではなく、人間の実演（デモンストレーション）からロボットにタスクを学習させ、採用選考に耐えるポートフォリオを公開する。",
+        concepts: ["模倣学習（Imitation Learning）とポリシー学習", "テレオペレーション（Leader-Follower構成等）", "データセット収集と推論デプロイ", "技術面接で説明可能なドキュメント作成"],
+        project: "デスクトップロボットアーム（SO-100/101等）をLeRobot等で訓練し、自律タスクを実行するE2Eデモ＋GitHub公開",
+        tools: ["Hugging Face LeRobot", "SO-100 / SO-101 Arm", "PyTorch / GPU環境", "GitHub / LinkedIn"],
+        tasks: [
+          { id: "m6-1", text: "Hugging Face LeRobot等のオープンソースPhysical AIフレームワークをセットアップする" },
+          { id: "m6-2", text: "テレオペレーションでタスクのデモンストレーションデータを収集する" },
+          { id: "m6-3", text: "学習済みポリシーを実機またはシミュレータ上で推論実行し、動作動画を記録する" },
+          { id: "m6-4", text: "設計判断・課題・解決策をまとめたREADMEとデモ動画を含むポートフォリオを公開する" }
+        ]
+      }
+    ];
+
+    const HARDWARE_DATA = [
+      { id: "hw-kit", name: "Elegoo UNO R3 Super Starter Kit", category: "Month 1–2 / 基礎・センサー", price: 43, note: "最小構成ならBasic Kit (~$20) でも可。代替: SparkFun Inventor's Kit (~$100)" },
+      { id: "hw-dmm", name: "デジタルマルチメータ (例: Adafruit 9205B+ 等)", category: "Month 1 / デバッグ必須ツール", price: 18, note: "配線不良や電圧降下の切り分けに必須と強調されている機材" },
+      { id: "hw-solder", name: "はんだごて (例: Pinecil V2)", category: "Month 1 / 組み立てツール", price: 30, note: "USB-C給電対応のポータブルはんだごてとしてよく推奨されるモデル" },
+      { id: "hw-esp32", name: "ESP32 開発ボード", category: "Month 2 / Wi-Fi・BLE対応マイコン", price: 8, note: "Arduino Unoに加えて無線通信や高速処理を行う際に活用" },
+      { id: "hw-arm", name: "SO-100 / SO-101 オープンソースロボットアーム部品一式", category: "Month 3, 6 / アーム製作・LeRobot", price: 120, note: "サーボモーター・制御基板・電源等。3Dプリント部品を外部委託する場合は別途造形費" }
+    ];
+
+    const RESOURCES_DATA = [
+      { name: "Falstad Circuit Simulator", tag: "Month 1 / 電子回路", desc: "ブラウザ上で電流の流れを視覚的にリアルタイム確認できる無料回路シミュレータ。" },
+      { name: "Tinkercad Circuits", tag: "Month 1–2 / 電子回路・Arduino", desc: "実機を買う前でもArduinoとブレッドボードの配線・コードをブラウザで試せる。" },
+      { name: "Random Nerd Tutorials", tag: "Month 2 / ESP32", desc: "ESP32のGPIO、センサー連携、通信などを網羅した定番チュートリアルサイト。" },
+      { name: "DroneBot Workshop", tag: "Month 2 / モーター制御", desc: "PWM、Hブリッジ、各種モーター制御やセンサーの丁寧な解説記事・動画。" },
+      { name: "Onshape (Free / Robotics Track)", tag: "Month 3 / CAD", desc: "ブラウザ完結のクラウドCAD。ロボティクス向けの無料学習トラックも提供。" },
+      { name: "ROS 2 & Gazebo / Nav2 Docs", tag: "Month 4 / ミドルウェア", desc: "業界標準のロボット開発フレームワークおよび物理シミュレータの公式ドキュメント。" },
+      { name: "OpenCV & MoveIt 2", tag: "Month 5 / Vision & IK", desc: "画像処理（カメラ較正・物体追跡）とロボットアームの軌道計画・逆運動学ライブラリ。" },
+      { name: "Hugging Face LeRobot", tag: "Month 6 / Physical AI", desc: "模倣学習やテレオペレーションによるロボット制御を容易にするオープンソース基盤。" }
+    ];
+
+    const STORAGE_KEY = "robotics_roadmap_state_v1";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { checkedTasks: {}, ownedHardware: {} };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    let state = loadState();
+    let currentFilter = "all";
+    let searchQuery = "";
+
+    function renderKPIs() {
+      const allTasks = ROADMAP_DATA.flatMap(m => m.tasks);
+      const doneCount = allTasks.filter(t => state.checkedTasks[t.id]).length;
+      const pct = allTasks.length ? Math.round((doneCount / allTasks.length) * 100) : 0;
+
+      document.getElementById("kpiProgressPct").textContent = `${pct}%`;
+      document.getElementById("kpiProgressCount").textContent = `${doneCount} / ${allTasks.length} 項目`;
+      document.getElementById("kpiProgressBar").style.width = `${pct}%`;
+
+      const monthsDone = ROADMAP_DATA.filter(m => m.tasks.every(t => state.checkedTasks[t.id])).length;
+      document.getElementById("kpiMonthsDone").innerHTML = `${monthsDone} / 6 <span class="text-xs font-normal text-[var(--muted-foreground)]">ヶ月</span>`;
+
+      const remaining = HARDWARE_DATA
+        .filter(h => !state.ownedHardware[h.id])
+        .reduce((acc, h) => acc + h.price, 0);
+      document.getElementById("kpiBudgetRemaining").textContent = `$${remaining}`;
+      document.getElementById("hardwareSubtotal").textContent = `$${remaining}`;
+    }
+
+    function renderRoadmap() {
+      const container = document.getElementById("roadmapContainer");
+      container.innerHTML = "";
+
+      const filtered = ROADMAP_DATA.filter(m => {
+        const doneCount = m.tasks.filter(t => state.checkedTasks[t.id]).length;
+        const isComplete = doneCount === m.tasks.length;
+        if (currentFilter === "pending" && isComplete) return false;
+        if (currentFilter === "completed" && !isComplete) return false;
+
+        if (searchQuery.trim()) {
+          const q = searchQuery.toLowerCase();
+          const haystack = [
+            m.title, m.goal, m.project, m.domainLabel,
+            ...m.concepts, ...m.tools, ...m.tasks.map(t => t.text)
+          ].join(" ").toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="col-span-full bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center text-sm text-[var(--muted-foreground)]">条件に一致するフェーズが見つかりませんでした。</div>`;
+        return;
+      }
+
+      filtered.forEach(m => {
+        const doneCount = m.tasks.filter(t => state.checkedTasks[t.id]).length;
+        const total = m.tasks.length;
+        const isComplete = doneCount === total;
+
+        const card = document.createElement("article");
+        card.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 flex flex-col justify-between space-y-4";
+
+        const badgeClass = isComplete
+          ? "bg-[var(--success)] text-[var(--primary-foreground)]"
+          : "bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)]";
+
+        card.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 text-xs font-semibold rounded-md ${badgeClass}">Month ${m.month}</span>
+                  <span class="text-xs text-[var(--muted-foreground)]">${m.domainLabel}</span>
+                </div>
+                <h3 class="text-base font-bold leading-snug">${m.title}</h3>
+              </div>
+              <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] shrink-0">${doneCount}/${total}</span>
+            </div>
+
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${m.goal}</p>
+
+            <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3 space-y-1.5">
+              <div class="text-xs font-semibold">ハンズオン・プロジェクト</div>
+              <p class="text-xs text-[var(--muted-foreground)]">${m.project}</p>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+              ${m.tools.map(tool => `<span class="px-2 py-0.5 text-xs rounded border border-[var(--border)] bg-[var(--content)]">${tool}</span>`).join("")}
+            </div>
+
+            <div class="pt-1 space-y-2">
+              <div class="text-xs font-semibold text-[var(--muted-foreground)]">実践チェックリスト</div>
+              <ul class="space-y-2">
+                ${m.tasks.map(t => {
+                  const checked = !!state.checkedTasks[t.id];
+                  return `
+                    <li>
+                      <label class="flex items-start gap-2.5 cursor-pointer text-xs leading-relaxed">
+                        <input type="checkbox" data-task-id="${t.id}" ${checked ? "checked" : ""} class="mt-0.5 accent-[var(--primary)] cursor-pointer shrink-0" />
+                        <span class="${checked ? "line-through text-[var(--muted-foreground)]" : ""}">${t.text}</span>
+                      </label>
+                    </li>
+                  `;
+                }).join("")}
+              </ul>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll("input[data-task-id]").forEach(cb => {
+        cb.addEventListener("change", (e) => {
+          const id = e.target.getAttribute("data-task-id");
+          state.checkedTasks[id] = e.target.checked;
+          saveState();
+          renderKPIs();
+          renderRoadmap();
+          renderSkills();
+        });
+      });
+    }
+
+    function renderHardware() {
+      const list = document.getElementById("hardwareList");
+      list.innerHTML = "";
+      HARDWARE_DATA.forEach(item => {
+        const owned = !!state.ownedHardware[item.id];
+        const row = document.createElement("div");
+        row.className = "py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+        row.innerHTML = `
+          <label class="flex items-start gap-3 cursor-pointer min-w-0">
+            <input type="checkbox" data-hw-id="${item.id}" ${owned ? "checked" : ""} class="mt-1 accent-[var(--primary)] cursor-pointer shrink-0" />
+            <div class="space-y-0.5 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-medium ${owned ? "line-through text-[var(--muted-foreground)]" : ""}">${item.name}</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]">${item.category}</span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)]">${item.note}</p>
+            </div>
+          </label>
+          <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-6 sm:pl-0">
+            <span class="text-xs text-[var(--muted-foreground)]">${owned ? "所有済み" : "購入予定"}</span>
+            <span class="text-sm font-mono font-semibold tabular-nums ${owned ? "text-[var(--muted-foreground)] line-through" : ""}">~$${item.price}</span>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+
+      list.querySelectorAll("input[data-hw-id]").forEach(cb => {
+        cb.addEventListener("change", (e) => {
+          const id = e.target.getAttribute("data-hw-id");
+          state.ownedHardware[id] = e.target.checked;
+          saveState();
+          renderKPIs();
+          renderHardware();
+        });
+      });
+    }
+
+    function renderSkills() {
+      const container = document.getElementById("skillBars");
+      container.innerHTML = "";
+      const colors = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)", "var(--chart-6)"];
+      ROADMAP_DATA.forEach((m, idx) => {
+        const done = m.tasks.filter(t => state.checkedTasks[t.id]).length;
+        const pct = Math.round((done / m.tasks.length) * 100);
+        const div = document.createElement("div");
+        div.className = "space-y-1";
+        div.innerHTML = `
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-medium">${m.domainLabel} (Month ${m.month})</span>
+            <span class="font-mono tabular-nums text-[var(--muted-foreground)]">${pct}%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[var(--content)] border border-[var(--card-border)] overflow-hidden">
+            <div class="h-full transition-all duration-300" style="width: ${pct}%; background-color: ${colors[idx % colors.length]}"></div>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function renderResources() {
+      const grid = document.getElementById("resourceGrid");
+      grid.innerHTML = "";
+      RESOURCES_DATA.forEach(r => {
+        const card = document.createElement("div");
+        card.className = "bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3.5 space-y-1.5";
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-semibold">${r.name}</span>
+          </div>
+          <div class="text-xs text-[var(--primary)] font-medium">${r.tag}</div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${r.desc}</p>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-tab");
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.classList.remove("border-[var(--primary)]", "text-[var(--primary)]");
+          b.classList.add("border-transparent", "text-[var(--muted-foreground)]");
+        });
+        btn.classList.add("border-[var(--primary)]", "text-[var(--primary)]");
+        btn.classList.remove("border-transparent", "text-[var(--muted-foreground)]");
+
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+        document.getElementById(`tab-${target}`).classList.remove("hidden");
+      });
+    });
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentFilter = btn.getAttribute("data-filter");
+        document.querySelectorAll(".filter-btn").forEach(b => {
+          b.className = "filter-btn px-2.5 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer";
+        });
+        btn.className = "filter-btn px-2.5 py-1 text-xs rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer";
+        renderRoadmap();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderRoadmap();
+    });
+
+    document.getElementById("themeToggleBtn").addEventListener("click", () => {
+      const isDark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem("robotics_roadmap_theme", isDark ? "dark" : "light");
+    });
+
+    document.getElementById("resetProgressBtn").addEventListener("click", () => {
+      state = { checkedTasks: {}, ownedHardware: {} };
+      saveState();
+      renderKPIs();
+      renderRoadmap();
+      renderHardware();
+      renderSkills();
+    });
+
+    renderKPIs();
+    renderRoadmap();
+    renderHardware();
+    renderSkills();
+    renderResources();
+  </script>
+</body>
+</html>
