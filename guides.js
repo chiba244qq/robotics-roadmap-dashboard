@@ -4,6 +4,7 @@ const LEARNING_GUIDES = {
     title: "Falstad Circuit Simulator",
     tag: "Month 1 / 電子回路シミュレータ",
     url: "https://www.falstad.com/circuit/",
+    embeddable: true,
     purpose: "実際の部品を焼損させる前に、電圧・電流・抵抗の関係（オームの法則）と電流の向きを視覚的に直感理解するためのブラウザ回路シミュレータです。",
     steps: [
       "ページを開くとサンプル回路が動いています。まず上部メニュー「Circuits」→「Blank Circuit」で白紙にします。",
@@ -22,6 +23,8 @@ const LEARNING_GUIDES = {
     title: "Tinkercad Circuits",
     tag: "Month 1–2 / 仮想ブレッドボード & Arduino",
     url: "https://www.tinkercad.com/circuits",
+    embeddable: false,
+    embedNote: "Tinkercad はセキュリティ設定（X-Frame-Options: SAMEORIGIN）により iframe 埋め込みが制限されています。",
     purpose: "実物のブレッドボード配線やマルチメータ測定、Arduinoのコード実行をブラウザ上で安全にシミュレーションできます。",
     steps: [
       "無料アカウントでログイン後、「作成」→「回路」を選択します。",
@@ -40,6 +43,7 @@ const LEARNING_GUIDES = {
     title: "Pro Git Book（日本語版あり）",
     tag: "Month 1 / バージョン管理",
     url: "https://git-scm.com/book/en/v2",
+    embeddable: true,
     purpose: "ロボット開発のコード・回路図・失敗ログを体系的に記録し、ポートフォリオとしてGitHubへ公開するための必須スキルです。",
     steps: [
       "作業フォルダを作成し、`git init` でリポジトリを初期化します。",
@@ -58,6 +62,7 @@ const LEARNING_GUIDES = {
     title: "Python 公式チュートリアル",
     tag: "Month 1 / 基礎プログラミング",
     url: "https://docs.python.org/3/tutorial/",
+    embeddable: true,
     purpose: "ROS 2ノード作成、OpenCV画像処理、PyTorch/LeRobotによるAI制御まで、ロボティクスのソフトウェア全体で使う基礎言語を固めます。",
     steps: [
       "プロジェクトごとに `python3 -m venv .venv` で仮想環境を作り、依存ライブラリの衝突を防ぎます。",
@@ -74,6 +79,7 @@ const LEARNING_GUIDES = {
     title: "Random Nerd Tutorials (ESP32)",
     tag: "Month 2 / ESP32 マイコン制御",
     url: "https://randomnerdtutorials.com/projects-esp32/",
+    embeddable: true,
     purpose: "Wi-Fi/Bluetooth内蔵で安価・高性能な ESP32 を使い、GPIO制御・センサー読み取り・無線テレメトリを実装するための定番教材です。",
     steps: [
       "Arduino IDE をインストールし、「環境設定」の「追加のボードマネージャURL」に ESP32 のパッケージURLを登録してボードをインストールします。",
@@ -91,6 +97,7 @@ const LEARNING_GUIDES = {
     title: "DroneBot Workshop",
     tag: "Month 2 / モーター制御 & PWM",
     url: "https://dronebotworkshop.com/",
+    embeddable: true,
     purpose: "マイコンのピンから直接モーターを回せない理由（電流不足・逆起電力）を理解し、モータードライバ（Hブリッジ）とPWM制御をマスターします。",
     steps: [
       "マイコン（Arduino/ESP32）とモーター用電源（電池ボックス等）は原則分け、**GND（マイナス極）だけを共通接続**します。",
@@ -108,6 +115,7 @@ const LEARNING_GUIDES = {
     title: "Arduino 公式ドキュメント",
     tag: "Month 2 / 組込み基礎 API",
     url: "https://docs.arduino.cc/",
+    embeddable: true,
     purpose: "`digitalWrite`, `analogRead`, `pulseIn`, `Servo` ライブラリなど、センサーとアクチュエータを繋ぐ基本APIの正確な仕様を確認します。",
     steps: [
       "超音波距離センサー（HC-SR04等）を使い、Trigピンに10マイクロ秒のパルスを送ってEchoピンの反射時間を計測します。",
@@ -123,6 +131,8 @@ const LEARNING_GUIDES = {
     title: "Onshape Learning Center",
     tag: "Month 3 / クラウド CAD 設計",
     url: "https://learn.onshape.com/",
+    embeddable: true,
+    embedNote: "コースの受講には無料アカウントでのサインインが必要な場合があります（表示されない場合は右上の別タブボタンをご利用ください）。",
     purpose: "インストール不要でブラウザ上で動作するパラメトリックCADを使い、モーターやセンサーを取り付ける自作シャーシ・ブラケットを設計します。",
     steps: [
       "「Document」を作成し、「Part Studio」で平面（Top等）を選んで「Sketch」を開始します。",
@@ -140,6 +150,7 @@ const LEARNING_GUIDES = {
     title: "FreeCAD 入門ガイド",
     tag: "Month 3 / オープンソース CAD",
     url: "https://wiki.freecad.org/Getting_started",
+    embeddable: true,
     purpose: "完全無料・ローカル完結で商用制限のないオープンソースCADを使い、オフライン環境でも部品設計・STEP/STL変換を行えるようにします。",
     steps: [
       "ワークベンチを「Part Design」に切り替え、「Create Body」→「Create Sketch」の順で作成します。",
@@ -156,6 +167,8 @@ const LEARNING_GUIDES = {
     title: "SO-ARM100 / SO-101 オープンソースアーム",
     tag: "Month 3, 6 / 実機ロボットアーム",
     url: "https://github.com/TheRobotStudio/SO-ARM100",
+    embeddable: false,
+    embedNote: "GitHub はセキュリティ設定（X-Frame-Options: deny / CSP frame-ancestors 'none'）により iframe 埋め込みを禁止しています。",
     purpose: "約$120〜$130規模の低コストで構成でき、Month 6 の Hugging Face LeRobot による模倣学習（Leader-Follower構成）にそのまま使える実機アームです。",
     steps: [
       "リポジトリの README と BOM（部品表：Feetech STS3215 サーボ、制御基板、電源等）を確認し、必要パーツを揃えます。",
@@ -172,6 +185,7 @@ const LEARNING_GUIDES = {
     title: "ROS 2 Humble 公式チュートリアル",
     tag: "Month 4 / ロボットミドルウェア",
     url: "https://docs.ros.org/en/humble/Tutorials.html",
+    embeddable: true,
     purpose: "センサー・制御・AIを疎結合な「Node」に分割し、「Topic（Pub/Sub）」で通信させる業界標準アーキテクチャを習得します。",
     steps: [
       "Ubuntu 上で `source /opt/ros/humble/setup.bash` を読み込み、`ros2 run demo_nodes_cpp talker` 等で動作確認します。",
@@ -188,6 +202,7 @@ const LEARNING_GUIDES = {
     title: "Gazebo シミュレータ公式Docs",
     tag: "Month 4 / 物理シミュレーション",
     url: "https://gazebosim.org/docs",
+    embeddable: true,
     purpose: "実機を壊すリスクなしに、物理演算・LiDARセンサー・カメラを仮想空間で動かし、ROS 2 と連携させる環境を作ります。",
     steps: [
       "ロボットの形状・質量・関節を記述した URDF（または SDF）ファイルを用意します。",
@@ -204,6 +219,7 @@ const LEARNING_GUIDES = {
     title: "Nav2 公式ドキュメント",
     tag: "Month 4 / 自律ナビゲーション & SLAM",
     url: "https://docs.nav2.org/",
+    embeddable: true,
     purpose: "LiDAR データから地図を作成（SLAM）し、障害物を避けながら指定座標へ自律移動するスタックの全体像を動かして理解します。",
     steps: [
       "まず TurtleBot3 等の公式サンプルを使って Gazebo 上で `slam_toolbox` を起動し、手動操縦で部屋の地図（Occupancy Grid）を作成・保存します。",
@@ -219,6 +235,8 @@ const LEARNING_GUIDES = {
     title: "OpenCV 公式ドキュメント",
     tag: "Month 5 / コンピュータビジョン",
     url: "https://docs.opencv.org/",
+    embeddable: false,
+    embedNote: "OpenCV Docs はセキュリティ設定（X-Frame-Options: SAMEORIGIN）により iframe 埋め込みが制限されています。",
     purpose: "カメラ画像から特定の色・マーカー・物体を検出し、ロボットの座標系へ渡して視覚フィードバック制御を実現します。",
     steps: [
       "`cv2.VideoCapture(0)` でカメラ映像を取得し、チェッカーボード画像を使ってカメラキャリブレーション（歪み補正）の概念を学びます。",
@@ -235,6 +253,7 @@ const LEARNING_GUIDES = {
     title: "MoveIt 2 公式ドキュメント",
     tag: "Month 5 / 運動学 & 軌道計画",
     url: "https://moveit.picknik.ai/main/index.html",
+    embeddable: true,
     purpose: "「手先を (x, y, z) に動かしたい」という目標から各関節の角度を逆算（逆運動学: IK）し、障害物と衝突しない軌道を自動生成します。",
     steps: [
       "MoveIt Setup Assistant にロボットアームの URDF を読み込み、可動関節グループ（Planning Group）と自己衝突マトリクスを設定します。",
@@ -251,6 +270,8 @@ const LEARNING_GUIDES = {
     title: "Hugging Face LeRobot",
     tag: "Month 6 / Physical AI・模倣学習",
     url: "https://github.com/huggingface/lerobot",
+    embeddable: false,
+    embedNote: "GitHub はセキュリティ設定（X-Frame-Options: deny / CSP frame-ancestors 'none'）により iframe 埋め込みを禁止しています。",
     purpose: "複雑なルールをプログラムで書く代わりに、人間がLeaderアームで実演したデータからニューラルネットワーク（ACT / Diffusion Policy等）に動作を学習させます。",
     steps: [
       "Python 3.10+ 環境に LeRobot リポジトリをクローンし、`pip install -e .` でセットアップします。",
@@ -267,6 +288,7 @@ const LEARNING_GUIDES = {
     title: "PyTorch 公式チュートリアル",
     tag: "Month 6 / 深層学習基盤",
     url: "https://pytorch.org/tutorials/",
+    embeddable: true,
     purpose: "LeRobot 等のロボット学習モデルの裏側で動いている Tensor 演算・GPU 推論・モデル読み込みの仕組みを理解し、エラー切り分けができるようにします。",
     steps: [
       "自分の環境で GPU（CUDA / Apple Silicon MPS）が認識されているかを確認します。",
