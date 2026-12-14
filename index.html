@@ -254,7 +254,13 @@
         domainLabel: "電子回路",
         goal: "電気の流れと回路図を理解し、安全に部品を接続・デバッグできる状態にする。",
         project: "ブレッドボード上でのスイッチ・抵抗・LED・電源レギュレーション回路の構築と、トラブルシューティングログのGitHub公開",
-        tools: ["Elegoo Starter Kit", "マルチメータ", "Pinecil V2", "Falstad / Tinkercad", "Git / Python"],
+        tools: ["Elegoo Starter Kit", "マルチメータ", "Pinecil V2", "Git / Python"],
+        links: [
+          { label: "Falstad Circuit Simulator", url: "https://www.falstad.com/circuit/" },
+          { label: "Tinkercad Circuits", url: "https://www.tinkercad.com/circuits" },
+          { label: "Pro Git Book", url: "https://git-scm.com/book/en/v2" },
+          { label: "Python 公式チュートリアル", url: "https://docs.python.org/3/tutorial/" }
+        ],
         tasks: [
           { id: "m1-1", text: "Falstad / Tinkercadで電流の流れとオームの法則をシミュレーション理解する" },
           { id: "m1-2", text: "マルチメータの使い方を習得し、電圧降下・導通テストを行えるようにする" },
@@ -269,7 +275,12 @@
         domainLabel: "組み込み・制御",
         goal: "ソフトウェアからの信号で物理的なアクチュエータを動かし、センサー値に反応させる。",
         project: "ArduinoまたはESP32を用いた自律移動ローバー（ライントレースまたは障害物回避ロボット）の製作",
-        tools: ["Arduino Uno / ESP32", "C++ / MicroPython", "超音波 / IR / IMU", "Random Nerd Tutorials", "DroneBot Workshop"],
+        tools: ["Arduino Uno / ESP32", "C++ / MicroPython", "超音波 / IR / IMU"],
+        links: [
+          { label: "Random Nerd Tutorials (ESP32)", url: "https://randomnerdtutorials.com/projects-esp32/" },
+          { label: "DroneBot Workshop", url: "https://dronebotworkshop.com/" },
+          { label: "Arduino 公式Docs", url: "https://docs.arduino.cc/" }
+        ],
         tasks: [
           { id: "m2-1", text: "Arduino/ESP32でGPIO出力とセンサー（超音波/IR/IMU）の読み取りを実装する" },
           { id: "m2-2", text: "PWMとモータードライバを使い、DC/サーボモーターの正転・逆転・速度制御を行う" },
@@ -284,7 +295,12 @@
         domainLabel: "機械設計・CAD",
         goal: "既製シャーシから卒業し、自作パーツやロボットアームの機構を設計・組み立てる。",
         project: "オリジナル機械構造またはオープンソースの3Dプリント製ロボットアーム（SO-100 / SO-101等）の製作",
-        tools: ["Onshape", "Autodesk Fusion", "FreeCAD", "3Dプリンタ", "SO-100 / SO-101設計データ"],
+        tools: ["Onshape", "Autodesk Fusion", "FreeCAD", "3Dプリンタ"],
+        links: [
+          { label: "Onshape Learning Center", url: "https://learn.onshape.com/" },
+          { label: "FreeCAD 入門", url: "https://wiki.freecad.org/Getting_started" },
+          { label: "SO-ARM100 (GitHub)", url: "https://github.com/TheRobotStudio/SO-ARM100" }
+        ],
         tasks: [
           { id: "m3-1", text: "OnshapeまたはFusionでパラメトリックCADの基本（スケッチ〜押し出し〜拘束）を習得する" },
           { id: "m3-2", text: "3Dプリント向けの公差・肉厚・サポートを考慮した部品を設計する" },
@@ -299,7 +315,12 @@
         domainLabel: "ROS 2・Sim",
         goal: "単発スクリプトを卒業し、業界標準の分散ミドルウェア（ROS 2）とシミュレータを扱う。",
         project: "Gazeboシミュレータ上でロボットを展開し、ROS 2自作ノード（Python/C++）による仮想環境での移動・SLAM制御",
-        tools: ["Ubuntu Linux", "ROS 2 (Humble等)", "Gazebo", "RViz2", "Nav2 / MuJoCo / Isaac Sim"],
+        tools: ["Ubuntu Linux", "ROS 2 (Humble等)", "Gazebo", "RViz2", "Nav2"],
+        links: [
+          { label: "ROS 2 Humble チュートリアル", url: "https://docs.ros.org/en/humble/Tutorials.html" },
+          { label: "Gazebo 公式Docs", url: "https://gazebosim.org/docs" },
+          { label: "Nav2 公式Docs", url: "https://docs.nav2.org/" }
+        ],
         tasks: [
           { id: "m4-1", text: "Ubuntu環境上にROS 2とGazebo / RViz2の動作環境を構築する" },
           { id: "m4-2", text: "PythonまたはC++でカスタムPublisher / Subscriberノードを作成する" },
@@ -315,6 +336,10 @@
         goal: "ロボットを「狙った位置へ滑らかに動かす数学」と「カメラによる環境認識」を統合する。",
         project: "モーター/関節へのPID制御実装 ＋ OpenCVで特定色や物体を追跡してロボットを動かすシステム",
         tools: ["OpenCV", "Python / NumPy", "MoveIt 2", "USB/Webカメラ"],
+        links: [
+          { label: "OpenCV 公式Docs", url: "https://docs.opencv.org/" },
+          { label: "MoveIt 2 公式Docs", url: "https://moveit.picknik.ai/main/index.html" }
+        ],
         tasks: [
           { id: "m5-1", text: "PID制御ループを実装し、P/I/Dゲイン調整とオーバーシュート抑制を体験する" },
           { id: "m5-2", text: "ロボットアームの順運動学・逆運動学（または車輪のオドメトリ）をコードに落とす" },
@@ -329,7 +354,11 @@
         domainLabel: "Physical AI",
         goal: "ルールベースのハードコーディングではなく、人間の実演（デモンストレーション）からロボットにタスクを学習させ、採用選考に耐えるポートフォリオを公開する。",
         project: "デスクトップロボットアーム（SO-100/101等）をLeRobot等で訓練し、自律タスクを実行するE2Eデモ＋GitHub公開",
-        tools: ["Hugging Face LeRobot", "SO-100 / SO-101 Arm", "PyTorch / GPU環境", "GitHub / LinkedIn"],
+        tools: ["Hugging Face LeRobot", "SO-100 / SO-101 Arm", "PyTorch / GPU環境", "GitHub"],
+        links: [
+          { label: "Hugging Face LeRobot", url: "https://github.com/huggingface/lerobot" },
+          { label: "PyTorch チュートリアル", url: "https://pytorch.org/tutorials/" }
+        ],
         tasks: [
           { id: "m6-1", text: "Hugging Face LeRobot等のオープンソースPhysical AIフレームワークをセットアップする" },
           { id: "m6-2", text: "テレオペレーションでタスクのデモンストレーションデータを収集する" },
@@ -434,7 +463,7 @@
           const q = searchQuery.toLowerCase();
           const haystack = [
             m.title, m.goal, m.project, m.domainLabel,
-            ...m.tools, ...m.tasks.map(t => t.text)
+            ...m.tools, ...m.links.map(l => l.label), ...m.tasks.map(t => t.text)
           ].join(" ").toLowerCase();
           if (!haystack.includes(q)) return false;
         }
@@ -479,9 +508,16 @@
             </div>
 
             <div class="space-y-1">
-              <div class="text-xs font-semibold text-[var(--muted-foreground)]">使用機材・リソース</div>
+              <div class="text-xs font-semibold text-[var(--muted-foreground)]">使用機材・環境</div>
               <div class="flex flex-wrap gap-1.5">
                 ${m.tools.map(tool => `<span class="px-2 py-0.5 text-xs rounded border border-[var(--border)] bg-[var(--content)]">${tool}</span>`).join("")}
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <div class="text-xs font-semibold text-[var(--muted-foreground)]">教材・参考リンク</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${m.links.map(link => `<a href="${link.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded border border-[var(--border)] bg-[var(--content)] text-[var(--primary)] hover:border-[var(--primary)] transition">${link.label} <span>↗</span></a>`).join("")}
               </div>
             </div>
 
