@@ -175,9 +175,10 @@
 
       <div id="roadmapTreeLegend" class="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">
         <span class="font-semibold text-[var(--foreground)]">ツリー凡例:</span>
-        <span>■ 中央幹: 月別マイルストーン</span>
-        <span>┄ 左枝: 実践タスク（チェックで完了）</span>
+        <span>● 実線: メインルート（Month 1→6）</span>
+        <span>┄ 左枝: 実践タスク（クリックで完了）</span>
         <span>┄ 右枝: 日本語教材ガイド（クリックで Iframe 学習画面）</span>
+        <span class="ml-auto text-[var(--primary)]">※ 狭い画面では左右にスクロールできます</span>
       </div>
 
       <div id="roadmapContainer" class="space-y-4"></div>
@@ -556,94 +557,175 @@
     }
 
     function renderRoadmapTree(container, filtered) {
-      filtered.forEach((m, idx) => {
+      const viewport = document.createElement("div");
+      viewport.className = "w-full overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-6";
+
+      const canvas = document.createElement("div");
+      canvas.id = "treeCanvas";
+      canvas.className = "relative min-w-[860px] mx-auto";
+
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.id = "treeSvg";
+      svg.setAttribute("class", "absolute inset-0 w-full h-full pointer-events-none");
+      svg.style.zIndex = "0";
+      canvas.appendChild(svg);
+
+      const content = document.createElement("div");
+      content.className = "relative z-10 space-y-10";
+
+      // Root node
+      const rootWrap = document.createElement("div");
+      rootWrap.className = "flex justify-center";
+      rootWrap.innerHTML = `
+        <div id="tree-node-root" class="px-5 py-2.5 rounded-xl border-2 border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm shadow-md">
+          🤖 Robotics Engineer ロードマップ（6ヶ月）
+        </div>
+      `;
+      content.appendChild(rootWrap);
+
+      filtered.forEach((m) => {
         const doneCount = m.tasks.filter(t => state.checkedTasks[t.id]).length;
         const total = m.tasks.length;
         const isComplete = doneCount === total;
-        const isLast = idx === filtered.length - 1;
 
         const row = document.createElement("div");
-        row.className = "relative";
+        row.className = "grid grid-cols-12 items-center gap-10";
 
-        const trunkBorder = isComplete
-          ? "border-[var(--success)]"
-          : "border-[var(--primary)]";
-        const badgeClass = isComplete
-          ? "bg-[var(--success)] text-[var(--primary-foreground)]"
-          : "bg-[var(--primary)] text-[var(--primary-foreground)]";
+        const trunkBorder = isComplete ? "border-[var(--success)]" : "border-[var(--primary)]";
+        const badgeClass = "bg-[var(--primary)] text-[var(--primary-foreground)]";
+        const completeBadge = isComplete
+          ? `<span class="px-1.5 py-0.5 text-xs rounded bg-[var(--success)] text-[var(--primary-foreground)] font-semibold">完了</span>`
+          : "";
 
         row.innerHTML = `
-          <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-3 lg:gap-0">
-            <!-- Left Branch: Practical Tasks -->
-            <div class="lg:col-span-4 order-2 lg:order-1 flex flex-col gap-2 lg:pr-5">
-              ${m.tasks.map(t => {
-                const checked = !!state.checkedTasks[t.id];
-                return `
-                  <div class="relative flex items-center">
-                    <label class="w-full flex items-start gap-2 px-3 py-2 rounded-lg border ${checked ? "border-[var(--success)] bg-[var(--content)]" : "border-[var(--border)] bg-[var(--card)]"} hover:border-[var(--primary)] transition cursor-pointer shadow-xs">
-                      <input type="checkbox" data-task-id="${t.id}" ${checked ? "checked" : ""} class="mt-0.5 accent-[var(--primary)] cursor-pointer shrink-0" />
-                      <span class="text-xs leading-snug ${checked ? "line-through text-[var(--muted-foreground)]" : ""}">${t.text}</span>
-                    </label>
-                    <div class="hidden lg:block w-5 border-t-2 border-dashed border-[var(--border)] shrink-0 -mr-5"></div>
-                  </div>
-                `;
-              }).join("")}
-            </div>
+          <!-- Left Branch: Practical Tasks -->
+          <div class="col-span-4 flex flex-col gap-2.5">
+            ${m.tasks.map(t => {
+              const checked = !!state.checkedTasks[t.id];
+              return `
+                <label data-branch-parent="tree-node-m${m.month}" data-branch-side="left" data-branch-done="${checked}" class="w-full flex items-start gap-2 px-3 py-2 rounded-lg border-2 ${checked ? "border-[var(--success)] bg-[var(--content)]" : "border-[var(--border)] bg-[var(--background)]"} hover:border-[var(--primary)] transition cursor-pointer shadow-xs">
+                  <input type="checkbox" data-task-id="${t.id}" ${checked ? "checked" : ""} class="mt-0.5 accent-[var(--primary)] cursor-pointer shrink-0" />
+                  <span class="text-xs leading-snug ${checked ? "line-through text-[var(--muted-foreground)]" : ""}">${t.text}</span>
+                </label>
+              `;
+            }).join("")}
+          </div>
 
-            <!-- Center Trunk: Month Milestone Node -->
-            <div class="lg:col-span-4 order-1 lg:order-2 flex flex-col items-center">
-              <div class="w-full bg-[var(--card)] border-2 ${trunkBorder} rounded-xl p-4 shadow-sm space-y-2 relative z-10">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2">
-                    <span class="px-2 py-0.5 text-xs font-bold rounded-md ${badgeClass}">Month ${m.month}</span>
-                    <span class="text-xs text-[var(--muted-foreground)]">${m.domainLabel}</span>
-                  </div>
-                  <span class="text-xs font-mono font-semibold tabular-nums ${isComplete ? "text-[var(--success)]" : "text-[var(--primary)]"}">${doneCount}/${total}</span>
+          <!-- Center Trunk: Month Milestone Node -->
+          <div class="col-span-4 flex justify-center">
+            <div id="tree-node-m${m.month}" class="w-full bg-[var(--background)] border-2 ${trunkBorder} rounded-xl p-3.5 shadow-sm space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 text-xs font-bold rounded-md ${badgeClass}">Month ${m.month}</span>
+                  ${completeBadge}
                 </div>
-                <h3 class="text-sm sm:text-base font-bold leading-snug">${m.title}</h3>
-                <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${m.goal}</p>
-                <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-md px-2.5 py-1.5 text-xs text-[var(--muted-foreground)]">
-                  <span class="font-semibold text-[var(--foreground)]">成果物:</span> ${m.project}
-                </div>
-                <div class="flex flex-wrap gap-1 pt-0.5">
-                  ${m.tools.map(tool => `<span class="px-1.5 py-0.5 text-xs rounded border border-[var(--border)] bg-[var(--content)]">${tool}</span>`).join("")}
-                </div>
+                <span class="text-xs font-mono font-semibold tabular-nums ${isComplete ? "text-[var(--success)]" : "text-[var(--primary)]"}">${doneCount}/${total}</span>
               </div>
-            </div>
-
-            <!-- Right Branch: Learning Guides & Resources -->
-            <div class="lg:col-span-4 order-3 flex flex-col gap-2 lg:pl-5">
-              ${m.links.map(link => {
-                const guide = (typeof LEARNING_GUIDES !== "undefined") ? LEARNING_GUIDES[link.guideId] : null;
-                const totalSteps = guide ? guide.steps.length : 0;
-                const doneMap = (state.guideSteps && state.guideSteps[link.guideId]) ? state.guideSteps[link.guideId] : {};
-                const doneSteps = guide ? guide.steps.filter((_, i) => !!doneMap[i]).length : 0;
-                const guideDone = totalSteps > 0 && doneSteps === totalSteps;
-                return `
-                  <div class="relative flex items-center">
-                    <div class="hidden lg:block w-5 border-t-2 border-dashed border-[var(--border)] shrink-0 -ml-5"></div>
-                    <button type="button" data-guide-id="${link.guideId}" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg border ${guideDone ? "border-[var(--success)]" : "border-[var(--border)]"} bg-[var(--card)] hover:border-[var(--primary)] transition text-left cursor-pointer shadow-xs">
-                      <span class="text-xs font-medium text-[var(--primary)] truncate">📖 ${link.label}</span>
-                      <span class="text-xs font-mono tabular-nums px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)] shrink-0">${doneSteps}/${totalSteps}</span>
-                    </button>
-                  </div>
-                `;
-              }).join("")}
+              <h3 class="text-sm font-bold leading-snug">${m.title}</h3>
+              <p class="text-xs text-[var(--muted-foreground)] leading-snug">${m.goal}</p>
+              <div class="flex flex-wrap gap-1">
+                ${m.tools.map(tool => `<span class="px-1.5 py-0.5 text-xs rounded border border-[var(--border)] bg-[var(--content)]">${tool}</span>`).join("")}
+              </div>
             </div>
           </div>
 
-          ${!isLast ? `
-            <div class="flex justify-center py-1">
-              <div class="flex flex-col items-center">
-                <div class="w-0.5 h-5 bg-[var(--border)]"></div>
-                <span class="text-xs text-[var(--muted-foreground)] leading-none">▼</span>
-                <div class="w-0.5 h-3 bg-[var(--border)]"></div>
-              </div>
-            </div>
-          ` : ""}
+          <!-- Right Branch: Learning Guides & Resources -->
+          <div class="col-span-4 flex flex-col gap-2.5">
+            ${m.links.map(link => {
+              const guide = (typeof LEARNING_GUIDES !== "undefined") ? LEARNING_GUIDES[link.guideId] : null;
+              const totalSteps = guide ? guide.steps.length : 0;
+              const doneMap = (state.guideSteps && state.guideSteps[link.guideId]) ? state.guideSteps[link.guideId] : {};
+              const doneSteps = guide ? guide.steps.filter((_, i) => !!doneMap[i]).length : 0;
+              const guideDone = totalSteps > 0 && doneSteps === totalSteps;
+              return `
+                <button type="button" data-guide-id="${link.guideId}" data-branch-parent="tree-node-m${m.month}" data-branch-side="right" data-branch-done="${guideDone}" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg border-2 ${guideDone ? "border-[var(--success)]" : "border-[var(--border)]"} bg-[var(--background)] hover:border-[var(--primary)] transition text-left cursor-pointer shadow-xs">
+                  <span class="text-xs font-medium text-[var(--primary)] truncate">📖 ${link.label}</span>
+                  <span class="text-xs font-mono tabular-nums px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)] shrink-0">${doneSteps}/${totalSteps}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
         `;
-        container.appendChild(row);
+        content.appendChild(row);
       });
+
+      canvas.appendChild(content);
+      viewport.appendChild(canvas);
+      container.appendChild(viewport);
+
+      const drawConnections = () => {
+        const svgEl = document.getElementById("treeSvg");
+        const canvasEl = document.getElementById("treeCanvas");
+        if (!svgEl || !canvasEl) return;
+
+        const cRect = canvasEl.getBoundingClientRect();
+        svgEl.setAttribute("viewBox", `0 0 ${cRect.width} ${cRect.height}`);
+        svgEl.innerHTML = "";
+
+        const makePath = (d, stroke, width, dashed) => {
+          const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          p.setAttribute("d", d);
+          p.setAttribute("fill", "none");
+          p.setAttribute("stroke", stroke);
+          p.setAttribute("stroke-width", String(width));
+          p.setAttribute("stroke-linecap", "round");
+          if (dashed) p.setAttribute("stroke-dasharray", "5 4");
+          svgEl.appendChild(p);
+        };
+
+        // Trunk connections: root -> m1 -> m2 -> ...
+        const trunkIds = ["tree-node-root", ...filtered.map(m => `tree-node-m${m.month}`)];
+        for (let i = 0; i < trunkIds.length - 1; i++) {
+          const fromEl = document.getElementById(trunkIds[i]);
+          const toEl = document.getElementById(trunkIds[i + 1]);
+          if (!fromEl || !toEl) continue;
+          const f = fromEl.getBoundingClientRect();
+          const t = toEl.getBoundingClientRect();
+          const x1 = f.left + f.width / 2 - cRect.left;
+          const y1 = f.bottom - cRect.top;
+          const x2 = t.left + t.width / 2 - cRect.left;
+          const y2 = t.top - cRect.top;
+          makePath(`M ${x1} ${y1} L ${x2} ${y2}`, "var(--primary)", 2.5, false);
+        }
+
+        // Branch connections: month node <-> left tasks / right guides
+        canvasEl.querySelectorAll("[data-branch-parent]").forEach(branchEl => {
+          const parentId = branchEl.getAttribute("data-branch-parent");
+          const side = branchEl.getAttribute("data-branch-side");
+          const isDone = branchEl.getAttribute("data-branch-done") === "true";
+          const parentEl = document.getElementById(parentId);
+          if (!parentEl) return;
+
+          const p = parentEl.getBoundingClientRect();
+          const b = branchEl.getBoundingClientRect();
+
+          const stroke = isDone ? "var(--success)" : "var(--muted-foreground)";
+          const dashed = !isDone;
+
+          if (side === "left") {
+            const x1 = p.left - cRect.left;
+            const y1 = p.top + p.height / 2 - cRect.top;
+            const x2 = b.right - cRect.left;
+            const y2 = b.top + b.height / 2 - cRect.top;
+            const cx = (x1 + x2) / 2;
+            makePath(`M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`, stroke, 1.75, dashed);
+          } else {
+            const x1 = p.right - cRect.left;
+            const y1 = p.top + p.height / 2 - cRect.top;
+            const x2 = b.left - cRect.left;
+            const y2 = b.top + b.height / 2 - cRect.top;
+            const cx = (x1 + x2) / 2;
+            makePath(`M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`, stroke, 1.75, dashed);
+          }
+        });
+      };
+
+      requestAnimationFrame(drawConnections);
+      if (window._treeResizeObserver) window._treeResizeObserver.disconnect();
+      if (typeof ResizeObserver !== "undefined") {
+        window._treeResizeObserver = new ResizeObserver(drawConnections);
+        window._treeResizeObserver.observe(canvas);
+      }
     }
 
     function renderRoadmapCards(container, filtered) {
