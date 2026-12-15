@@ -160,15 +160,27 @@
           <h2 class="text-lg font-bold">1. 6ヶ月ロードマップ &amp; 取り組みチェックリスト</h2>
           <p class="text-xs text-[var(--muted-foreground)]">各月の目標・成果物・チェックリストと、そのフェーズで使用する主要機材・教材を紐づけて表示しています。</p>
         </div>
-        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-          <span class="text-xs text-[var(--muted-foreground)]">状態:</span>
-          <button data-filter="all" class="filter-btn px-2.5 py-1 text-xs rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer">すべて</button>
-          <button data-filter="pending" class="filter-btn px-2.5 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer">未完了あり</button>
-          <button data-filter="completed" class="filter-btn px-2.5 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer">完了済み</button>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div class="flex items-center rounded-lg border border-[var(--border)] bg-[var(--content)] p-0.5">
+            <button data-layout="tree" class="layout-btn px-2.5 py-1 text-xs rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer">🌳 ツリー表示</button>
+            <button data-layout="card" class="layout-btn px-2.5 py-1 text-xs rounded-md text-[var(--foreground)] cursor-pointer">📋 カード表示</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1">
+            <button data-filter="all" class="filter-btn px-2.5 py-1 text-xs rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer">すべて</button>
+            <button data-filter="pending" class="filter-btn px-2.5 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer">未完了あり</button>
+            <button data-filter="completed" class="filter-btn px-2.5 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer">完了済み</button>
+          </div>
         </div>
       </div>
 
-      <div id="roadmapContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <div id="roadmapTreeLegend" class="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+        <span class="font-semibold text-[var(--foreground)]">ツリー凡例:</span>
+        <span>■ 中央幹: 月別マイルストーン</span>
+        <span>┄ 左枝: 実践タスク（チェックで完了）</span>
+        <span>┄ 右枝: 日本語教材ガイド（クリックで Iframe 学習画面）</span>
+      </div>
+
+      <div id="roadmapContainer" class="space-y-4"></div>
     </section>
 
     <!-- Section 2: Required Resources (Hardware Budget + Free Learning Resources) -->
@@ -441,6 +453,7 @@
 
     let state = loadState();
     let currentView = "all";
+    let currentLayout = "tree";
     let currentFilter = "all";
     let searchQuery = "";
 
@@ -487,6 +500,7 @@
 
     function renderRoadmap() {
       const container = document.getElementById("roadmapContainer");
+      const legend = document.getElementById("roadmapTreeLegend");
       container.innerHTML = "";
 
       const filtered = ROADMAP_DATA.filter(m => {
@@ -507,9 +521,132 @@
       });
 
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="col-span-full bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center text-sm text-[var(--muted-foreground)]">条件に一致するフェーズが見つかりませんでした。</div>`;
+        container.className = "block";
+        if (legend) legend.classList.add("hidden");
+        container.innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center text-sm text-[var(--muted-foreground)]">条件に一致するフェーズが見つかりませんでした。</div>`;
         return;
       }
+
+      if (currentLayout === "tree") {
+        if (legend) legend.classList.remove("hidden");
+        container.className = "relative space-y-0";
+        renderRoadmapTree(container, filtered);
+      } else {
+        if (legend) legend.classList.add("hidden");
+        container.className = "grid grid-cols-1 md:grid-cols-2 gap-4";
+        renderRoadmapCards(container, filtered);
+      }
+
+      container.querySelectorAll("button[data-guide-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          openGuideModal(btn.getAttribute("data-guide-id"));
+        });
+      });
+
+      container.querySelectorAll("input[data-task-id]").forEach(cb => {
+        cb.addEventListener("change", (e) => {
+          const id = e.target.getAttribute("data-task-id");
+          state.checkedTasks[id] = e.target.checked;
+          saveState();
+          renderKPIs();
+          renderRoadmap();
+          renderSkills();
+        });
+      });
+    }
+
+    function renderRoadmapTree(container, filtered) {
+      filtered.forEach((m, idx) => {
+        const doneCount = m.tasks.filter(t => state.checkedTasks[t.id]).length;
+        const total = m.tasks.length;
+        const isComplete = doneCount === total;
+        const isLast = idx === filtered.length - 1;
+
+        const row = document.createElement("div");
+        row.className = "relative";
+
+        const trunkBorder = isComplete
+          ? "border-[var(--success)]"
+          : "border-[var(--primary)]";
+        const badgeClass = isComplete
+          ? "bg-[var(--success)] text-[var(--primary-foreground)]"
+          : "bg-[var(--primary)] text-[var(--primary-foreground)]";
+
+        row.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-3 lg:gap-0">
+            <!-- Left Branch: Practical Tasks -->
+            <div class="lg:col-span-4 order-2 lg:order-1 flex flex-col gap-2 lg:pr-5">
+              ${m.tasks.map(t => {
+                const checked = !!state.checkedTasks[t.id];
+                return `
+                  <div class="relative flex items-center">
+                    <label class="w-full flex items-start gap-2 px-3 py-2 rounded-lg border ${checked ? "border-[var(--success)] bg-[var(--content)]" : "border-[var(--border)] bg-[var(--card)]"} hover:border-[var(--primary)] transition cursor-pointer shadow-xs">
+                      <input type="checkbox" data-task-id="${t.id}" ${checked ? "checked" : ""} class="mt-0.5 accent-[var(--primary)] cursor-pointer shrink-0" />
+                      <span class="text-xs leading-snug ${checked ? "line-through text-[var(--muted-foreground)]" : ""}">${t.text}</span>
+                    </label>
+                    <div class="hidden lg:block w-5 border-t-2 border-dashed border-[var(--border)] shrink-0 -mr-5"></div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+
+            <!-- Center Trunk: Month Milestone Node -->
+            <div class="lg:col-span-4 order-1 lg:order-2 flex flex-col items-center">
+              <div class="w-full bg-[var(--card)] border-2 ${trunkBorder} rounded-xl p-4 shadow-sm space-y-2 relative z-10">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 text-xs font-bold rounded-md ${badgeClass}">Month ${m.month}</span>
+                    <span class="text-xs text-[var(--muted-foreground)]">${m.domainLabel}</span>
+                  </div>
+                  <span class="text-xs font-mono font-semibold tabular-nums ${isComplete ? "text-[var(--success)]" : "text-[var(--primary)]"}">${doneCount}/${total}</span>
+                </div>
+                <h3 class="text-sm sm:text-base font-bold leading-snug">${m.title}</h3>
+                <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${m.goal}</p>
+                <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-md px-2.5 py-1.5 text-xs text-[var(--muted-foreground)]">
+                  <span class="font-semibold text-[var(--foreground)]">成果物:</span> ${m.project}
+                </div>
+                <div class="flex flex-wrap gap-1 pt-0.5">
+                  ${m.tools.map(tool => `<span class="px-1.5 py-0.5 text-xs rounded border border-[var(--border)] bg-[var(--content)]">${tool}</span>`).join("")}
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Branch: Learning Guides & Resources -->
+            <div class="lg:col-span-4 order-3 flex flex-col gap-2 lg:pl-5">
+              ${m.links.map(link => {
+                const guide = (typeof LEARNING_GUIDES !== "undefined") ? LEARNING_GUIDES[link.guideId] : null;
+                const totalSteps = guide ? guide.steps.length : 0;
+                const doneMap = (state.guideSteps && state.guideSteps[link.guideId]) ? state.guideSteps[link.guideId] : {};
+                const doneSteps = guide ? guide.steps.filter((_, i) => !!doneMap[i]).length : 0;
+                const guideDone = totalSteps > 0 && doneSteps === totalSteps;
+                return `
+                  <div class="relative flex items-center">
+                    <div class="hidden lg:block w-5 border-t-2 border-dashed border-[var(--border)] shrink-0 -ml-5"></div>
+                    <button type="button" data-guide-id="${link.guideId}" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg border ${guideDone ? "border-[var(--success)]" : "border-[var(--border)]"} bg-[var(--card)] hover:border-[var(--primary)] transition text-left cursor-pointer shadow-xs">
+                      <span class="text-xs font-medium text-[var(--primary)] truncate">📖 ${link.label}</span>
+                      <span class="text-xs font-mono tabular-nums px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)] shrink-0">${doneSteps}/${totalSteps}</span>
+                    </button>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          ${!isLast ? `
+            <div class="flex justify-center py-1">
+              <div class="flex flex-col items-center">
+                <div class="w-0.5 h-5 bg-[var(--border)]"></div>
+                <span class="text-xs text-[var(--muted-foreground)] leading-none">▼</span>
+                <div class="w-0.5 h-3 bg-[var(--border)]"></div>
+              </div>
+            </div>
+          ` : ""}
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function renderRoadmapCards(container, filtered) {
 
       filtered.forEach(m => {
         const doneCount = m.tasks.filter(t => state.checkedTasks[t.id]).length;
@@ -576,23 +713,6 @@
           </div>
         `;
         container.appendChild(card);
-      });
-
-      container.querySelectorAll("button[data-guide-id]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          openGuideModal(btn.getAttribute("data-guide-id"));
-        });
-      });
-
-      container.querySelectorAll("input[data-task-id]").forEach(cb => {
-        cb.addEventListener("change", (e) => {
-          const id = e.target.getAttribute("data-task-id");
-          state.checkedTasks[id] = e.target.checked;
-          saveState();
-          renderKPIs();
-          renderRoadmap();
-          renderSkills();
-        });
       });
     }
 
@@ -851,6 +971,7 @@
       modal.classList.remove("flex");
       const iframePane = document.getElementById("guideModalIframePane");
       if (iframePane) iframePane.innerHTML = "";
+      renderRoadmap();
     }
 
     document.getElementById("guideModalCloseBtn").addEventListener("click", closeGuideModal);
@@ -879,6 +1000,17 @@
         });
         btn.className = "view-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer";
         updateSectionsVisibility();
+      });
+    });
+
+    document.querySelectorAll(".layout-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentLayout = btn.getAttribute("data-layout");
+        document.querySelectorAll(".layout-btn").forEach(b => {
+          b.className = "layout-btn px-2.5 py-1 text-xs rounded-md text-[var(--foreground)] cursor-pointer";
+        });
+        btn.className = "layout-btn px-2.5 py-1 text-xs rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer";
+        renderRoadmap();
       });
     });
 
